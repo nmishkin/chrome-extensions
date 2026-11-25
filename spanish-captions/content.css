@@ -83,3 +83,10 @@
 .sc-divider:has(+ .sc-line-en:empty) {
   display: none;
 }
+/* Popup placed below the captions: arrow on top, pointing up. */
+.sc-popup.sc-below::after {
+  top: -6px;
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 6px solid rgba(28, 28, 28, 0.92);
+}

@@ -63,3 +63,72 @@ test('closeBehavior', () => {
       assert.deepEqual(plain(C.closeBehavior(k, wasPlaying)), {consume: false, resume: false}, k);
   }
 });
+
+// ---- routePointer: what one pointer event does (Important 1 and 3) ----
+
+const idle = { onWord: false, inPopup: false, onCloseButton: false, popupOpen: false, kind: 'video', swallowing: false };
+const route = (type, button, s) => plain(C.routePointer({ type, button }, { ...idle, ...s }));
+
+test('routePointer: a primary press on a word opens the lookup at once and swallows the gesture', () => {
+  assert.deepEqual(route('pointerdown', 0, { onWord: true }), { stop: true, open: true, close: null, swallowing: true });
+});
+
+test('routePointer: the rest of a word gesture is stopped even if the span was replaced', () => {
+  // YouTube re-rendered the caption mid-press: the click lands on an ancestor.
+  assert.deepEqual(route('click', 0, { swallowing: true, popupOpen: true, kind: 'control' }),
+                   { stop: true, open: false, close: null, swallowing: false });
+});
+
+test('routePointer: right-click on the video with the popup open does not start swallowing', () => {
+  const r = route('pointerdown', 2, { popupOpen: true, kind: 'video' });
+  assert.equal(r.swallowing, false);
+  assert.equal(r.close, null);
+  assert.equal(r.stop, false);
+});
+
+test('routePointer: a new press ends any leftover swallowing', () => {
+  // e.g. a gesture whose click never came. The new press is handled normally.
+  assert.deepEqual(route('pointerdown', 0, { swallowing: true, popupOpen: false }),
+                   { stop: false, open: false, close: null, swallowing: false });
+});
+
+test('routePointer: primary press on the video closes, consumed and swallowed', () => {
+  assert.deepEqual(route('pointerdown', 0, { popupOpen: true, kind: 'video' }),
+                   { stop: true, open: false, close: 'video', swallowing: true });
+});
+
+test('routePointer: primary press on a control or the page closes and passes through', () => {
+  for (const kind of ['control', 'page'])
+    assert.deepEqual(route('pointerdown', 0, { popupOpen: true, kind }),
+                     { stop: false, open: false, close: kind, swallowing: false }, kind);
+});
+
+test('routePointer: events inside the popup are stopped; the close button closes on click', () => {
+  assert.deepEqual(route('pointerdown', 0, { popupOpen: true, inPopup: true }), { stop: true, open: false, close: null, swallowing: false });
+  assert.deepEqual(route('click', 0, { popupOpen: true, inPopup: true, onCloseButton: true }),
+                   { stop: true, open: false, close: 'close-button', swallowing: false });
+});
+
+test('routePointer: nothing happens with no popup and no word', () => {
+  assert.deepEqual(route('pointerdown', 0, {}), { stop: false, open: false, close: null, swallowing: false });
+  assert.deepEqual(route('click', 0, {}), { stop: false, open: false, close: null, swallowing: false });
+});
+
+// ---- popupVertical: where the popup goes (Important 2 and 4) ----
+// All values are pixels from the player's top edge.
+
+test('popupVertical: above the whole caption box when there is room', () => {
+  assert.deepEqual(plain(C.popupVertical({ captionTop: 400, captionBottom: 460, playerHeight: 500, popupHeight: 120 })),
+                   { side: 'above', bottom: 110 }); // 500 - 400 + 10
+});
+
+test('popupVertical: below the caption box when it would leave the top of the player', () => {
+  assert.deepEqual(plain(C.popupVertical({ captionTop: 40, captionBottom: 100, playerHeight: 500, popupHeight: 120 })),
+                   { side: 'below', top: 110 }); // 100 + 10
+});
+
+test('popupVertical: exactly enough room stays above', () => {
+  // 134 - 10 - 120 = 4 = the margin
+  assert.equal(C.popupVertical({ captionTop: 134, captionBottom: 180, playerHeight: 500, popupHeight: 120 }).side, 'above');
+  assert.equal(C.popupVertical({ captionTop: 133, captionBottom: 180, playerHeight: 500, popupHeight: 120 }).side, 'below');
+});

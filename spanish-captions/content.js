@@ -118,22 +118,31 @@
     return p;
   }
 
-  // Centre the popup above the word, inside the player (so it also shows in
-  // fullscreen). It's anchored by its bottom edge, so it grows upward as the
-  // translations fill in; horizontal placement is redone after each update.
+  // Centre the popup on the word, inside the player (so it also shows in
+  // fullscreen): above the whole caption box, or below it when there's no
+  // room above (captions dragged to the top). Redone after each update,
+  // since the popup's size changes as the translations fill in.
   function place() {
     const pr = player().getBoundingClientRect();
     const width = popup.root.offsetWidth;
     const left = Math.max(4, Math.min(popup.anchorX - width / 2, pr.width - width - 4));
     popup.root.style.left = `${left}px`;
     popup.root.style.setProperty('--sc-arrow-x', `${popup.anchorX - left}px`);
+
+    const v = C.popupVertical({ ...popup.caption, playerHeight: pr.height, popupHeight: popup.root.offsetHeight });
+    popup.root.classList.toggle('sc-below', v.side === 'below');
+    popup.root.style.bottom = v.side === 'above' ? `${v.bottom}px` : '';
+    popup.root.style.top = v.side === 'below' ? `${v.top}px` : '';
   }
 
+  // Positions are measured once, at the click: YouTube may replace the span
+  // while the popup is open.
   function anchorTo(span) {
     const pr = player().getBoundingClientRect();
     const wr = span.getBoundingClientRect();
+    const cr = (span.closest('.caption-window') ?? span).getBoundingClientRect();
     popup.anchorX = wr.left - pr.left + wr.width / 2;
-    popup.root.style.bottom = `${pr.bottom - wr.top + 10}px`;
+    popup.caption = { captionTop: cr.top - pr.top, captionBottom: cr.bottom - pr.top };
   }
 
   function setText(node, text) {
@@ -165,7 +174,8 @@
     anchorTo(span);
     place();
 
-    // Look up first, inside the click: the one-time download needs it.
+    // Look up first, inside the press: the one-time download needs the
+    // user activation it carries.
     provider ??= CaptionTranslate.create(globalThis.Translator);
     const result = provider.lookup({ word, line });
 
@@ -216,40 +226,25 @@
     e.preventDefault();
   }
 
-  // Capture phase on document: runs before YouTube's own handlers.
+  // Capture phase on document: runs before YouTube's own handlers. The
+  // decisions are in CaptionCore.routePointer.
   function onPointer(e) {
     const target = e.target instanceof Element ? e.target : e.target?.parentElement;
     if (!target) return;
-
-    // The rest of a click on the video that already closed the popup.
-    if (swallowGesture) {
-      stop(e);
-      if (e.type === 'click') swallowGesture = false;
-      return;
-    }
-
     const word = target.closest('.sc-word');
-    if (word) {
-      stop(e); // never let YouTube toggle play or start a caption drag
-      if (e.type === 'click' && spanishActive) openLookup(word);
-      return;
-    }
-
-    if (!popup) return;
-
-    if (popup.root.contains(target)) {
-      stop(e); // the popup is inside the player: keep clicks on it from YouTube
-      if (e.type === 'click' && target.closest('.sc-close')) close('close-button');
-      return;
-    }
-
-    if (e.type !== 'pointerdown') return;
-    const kind = clickKind(target);
-    if (kind === 'video') {
-      stop(e);
-      swallowGesture = true; // its mousedown/click must not reach YouTube either
-    }
-    close(kind);
+    const inPopup = !!popup && popup.root.contains(target);
+    const r = C.routePointer({ type: e.type, button: e.button }, {
+      onWord: !!word,
+      inPopup,
+      onCloseButton: inPopup && !!target.closest('.sc-close'),
+      popupOpen: !!popup,
+      kind: clickKind(target),
+      swallowing: swallowGesture,
+    });
+    swallowGesture = r.swallowing;
+    if (r.stop) stop(e);
+    if (r.close) close(r.close);
+    if (r.open && spanishActive) openLookup(word);
   }
   for (const type of ['pointerdown', 'mousedown', 'click', 'dblclick']) {
     document.addEventListener(type, onPointer, true);

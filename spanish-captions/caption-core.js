@@ -55,5 +55,52 @@ var CaptionCore = (() => {
     }
   }
 
-  return {tokenize, isSpanishCode, trackLanguage, captionLine, closeBehavior};
+  // What one pointer event (pointerdown, mousedown, click, dblclick) does.
+  //   e: {type, button}
+  //   s: {onWord, inPopup, onCloseButton, popupOpen, kind, swallowing}
+  //      kind is where the event landed outside the popup: 'video',
+  //      'control' or 'page'. swallowing means the rest of an earlier
+  //      gesture must not reach YouTube.
+  // Returns {stop, open, close, swallowing}: whether to stop the event,
+  // whether to open a lookup on the word, which kind of close to do (or
+  // null), and the new swallowing state.
+  //
+  // Lookups open on the primary-button press, not the click: YouTube can
+  // replace the word's span between press and release, and the click would
+  // then land on an ancestor. The rest of the gesture is swallowed.
+  // Only the primary button starts swallowing (a right-click has no click
+  // to end it), and any new press ends leftover swallowing.
+  function routePointer(e, s) {
+    const primaryPress = e.type === 'pointerdown' && e.button === 0;
+    let swallowing = s.swallowing;
+    if (swallowing && e.type === 'pointerdown') swallowing = false;
+    if (swallowing) {
+      return {stop: true, open: false, close: null, swallowing: e.type !== 'click'};
+    }
+    if (s.onWord) {
+      return {stop: true, open: primaryPress, close: null, swallowing: primaryPress};
+    }
+    if (s.popupOpen && s.inPopup) {
+      const close = e.type === 'click' && s.onCloseButton ? 'close-button' : null;
+      return {stop: true, open: false, close, swallowing: false};
+    }
+    if (s.popupOpen && primaryPress) {
+      const {consume} = closeBehavior(s.kind, false);
+      return {stop: consume, open: false, close: s.kind, swallowing: consume};
+    }
+    return {stop: false, open: false, close: null, swallowing: false};
+  }
+
+  // Vertical placement of the popup, in pixels from the player's top edge.
+  // Above the whole caption box (so it never covers the other caption
+  // line) unless that would leave the top of the player; then below it.
+  function popupVertical({captionTop, captionBottom, playerHeight, popupHeight}) {
+    const GAP = 10, MARGIN = 4;
+    if (captionTop - GAP - popupHeight >= MARGIN) {
+      return {side: 'above', bottom: playerHeight - captionTop + GAP};
+    }
+    return {side: 'below', top: captionBottom + GAP};
+  }
+
+  return {tokenize, isSpanishCode, trackLanguage, captionLine, closeBehavior, routePointer, popupVertical};
 })();
