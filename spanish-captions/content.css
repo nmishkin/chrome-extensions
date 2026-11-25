@@ -8,3 +8,78 @@
 .sc-word.sc-active {
   background: rgba(255, 255, 0, 0.35);
 }
+
+/* Lookup popup, inside #movie_player. Positioned by content.js. */
+.sc-popup {
+  position: absolute;
+  z-index: 80;
+  box-sizing: border-box;
+  max-width: 360px;
+  min-width: 140px;
+  padding: 10px 30px 10px 14px;
+  border-radius: 8px;
+  background: rgba(28, 28, 28, 0.92);
+  color: #fff;
+  font-family: "YouTube Sans", Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.sc-popup::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: clamp(10px, var(--sc-arrow-x, 50%), calc(100% - 10px));
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: rgba(28, 28, 28, 0.92);
+}
+.sc-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #aaa;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sc-close:hover {
+  color: #fff;
+}
+.sc-word-es {
+  color: #bbb;
+  font-size: 13px;
+}
+.sc-word-en {
+  font-size: 20px;
+  font-weight: 500;
+}
+.sc-word-en.sc-message {
+  font-size: 14px;
+  font-weight: 400;
+}
+.sc-status:empty {
+  display: none;
+}
+.sc-status {
+  color: #bbb;
+  font-size: 12px;
+}
+.sc-divider {
+  margin: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.sc-line-en {
+  color: #ccc;
+  font-size: 13px;
+}
+.sc-line-en:empty,
+.sc-divider:has(+ .sc-line-en:empty) {
+  display: none;
+}
