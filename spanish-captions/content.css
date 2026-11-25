@@ -1,0 +1,10 @@
+/* Clickable caption words. Only sc- selectors here. */
+.sc-word {
+  cursor: pointer;
+}
+.sc-word:hover {
+  text-decoration: underline;
+}
+.sc-word.sc-active {
+  background: rgba(255, 255, 0, 0.35);
+}
