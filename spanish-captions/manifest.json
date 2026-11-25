@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Spanish Caption Lookup",
+  "version": "0.1",
+  "description": "Click a word in Spanish YouTube captions to see it in English",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["caption-core.js", "translate.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["page-bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ]
+}
