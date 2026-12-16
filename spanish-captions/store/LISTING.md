@@ -13,7 +13,6 @@ field by field.
    `spanish-captions/` pages). Reviewers open it.
 3. Build the zip: `npm run package` in `spanish-captions/` →
    `dist/spanish-captions-<version>.zip`.
-4. Make the screenshot (see Assets).
 
 ## Package
 
@@ -43,7 +42,7 @@ updates installed copies automatically once the new version is approved.
 - **Category:** Education
 - **Language:** English
 - **Store icon:** taken from the zip (`icons/icon-128.png`).
-- **Screenshots:** at least one, 1280×800 (see Assets).
+- **Screenshots:** `store/screenshot-1280x800.png`
 - **Small promo tile:** `store/promo-tile-440x280.png`
 - **Official URL / homepage:** `https://uuidhome.com/spanish-captions/`
 - **Support URL:** `https://github.com/nmishkin/chrome-extensions/issues`
@@ -81,9 +80,12 @@ in the comment above it, using the listing's URL, and publish.
 ## Assets
 
 - `store/promo-tile-440x280.png`: small promo tile.
-- Screenshot: take a screenshot of just the YouTube player with a word's
-  popup open, on a video you're comfortable featuring publicly (the frame
-  shows that video's people and branding), then:
+- `store/screenshot-1280x800.png`: store screenshot. The frame is from
+  Español con Ali's "Going to a Mexican Supermarket"
+  (https://www.youtube.com/watch?v=mMsOE0pJCpU) at 6:02, chosen because it
+  shows no faces, brands or subtitles burned into the video. To make a new
+  one, take a screenshot of just the YouTube player with a word's popup
+  open, then:
 
   ```bash
   dev/store-screenshot.sh player-frame.png store/screenshot-1280x800.png
