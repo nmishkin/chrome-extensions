@@ -1,15 +1,16 @@
 # Chrome Web Store listing: Spanish Caption Lookup
 
 Everything to paste into the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole),
-field by field. `YOUR-DOMAIN` is the domain your `website` repo is served on.
+field by field.
 
 ## Before you submit
 
 1. Register as a Chrome Web Store developer: a one-time $5 fee, paid in the
    dashboard. Google requires 2-Step Verification on the account, and asks
    you to verify a contact email.
-2. Publish the `website` repo's `spanish-captions/` pages, so the privacy
-   policy URL below works. Reviewers open it.
+2. Check the privacy policy is live at
+   https://uuidhome.com/spanish-captions/privacy.html (the `website` repo's
+   `spanish-captions/` pages). Reviewers open it.
 3. Build the zip: `npm run package` in `spanish-captions/` →
    `dist/spanish-captions-<version>.zip`.
 4. Make the screenshot (see Assets).
@@ -44,7 +45,7 @@ updates installed copies automatically once the new version is approved.
 - **Store icon:** taken from the zip (`icons/icon-128.png`).
 - **Screenshots:** at least one, 1280×800 (see Assets).
 - **Small promo tile:** `store/promo-tile-440x280.png`
-- **Official URL / homepage:** `https://YOUR-DOMAIN/spanish-captions/`
+- **Official URL / homepage:** `https://uuidhome.com/spanish-captions/`
 - **Support URL:** `https://github.com/nmishkin/chrome-extensions/issues`
 
 ## Privacy practices tab
@@ -64,7 +65,7 @@ updates installed copies automatically once the new version is approved.
   user data.
 - **Certifications:** check all three (no selling data, no unrelated use,
   no creditworthiness use). They're true because no data is collected.
-- **Privacy policy URL:** `https://YOUR-DOMAIN/spanish-captions/privacy.html`
+- **Privacy policy URL:** `https://uuidhome.com/spanish-captions/privacy.html`
 
 ## Distribution tab
 
