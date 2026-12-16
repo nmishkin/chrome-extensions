@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Rounded blue tile; a caption bar with one highlighted word; a speech bubble with ñ. -->
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#2347C5"/>
+  <path d="M30 14 h68 a14 14 0 0 1 14 14 v32 a14 14 0 0 1 -14 14 h-26 l-10 12 l-10 -12 h-22 a14 14 0 0 1 -14 -14 v-32 a14 14 0 0 1 14 -14 z" fill="#FFFFFF"/>
+  <text x="64" y="64" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold" font-size="54" fill="#172038">ñ</text>
+  <rect x="16" y="96" width="96" height="18" rx="5" fill="#0D1220" fill-opacity="0.55"/>
+  <rect x="22" y="101" width="22" height="8" rx="3" fill="#FFFFFF"/>
+  <rect x="50" y="99" width="30" height="12" rx="3" fill="#FFD43B"/>
+  <rect x="86" y="101" width="20" height="8" rx="3" fill="#FFFFFF"/>
+</svg>
