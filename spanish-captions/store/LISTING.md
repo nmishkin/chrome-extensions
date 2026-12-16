@@ -73,8 +73,9 @@ updates installed copies automatically once the new version is approved.
 
 ## After approval
 
-Copy the listing's URL into the `website` repo: replace
-`CHROME_WEB_STORE_URL` in `spanish-captions/index.html`, and publish.
+In the `website` repo's `spanish-captions/index.html`, replace the
+"Coming soon to the Chrome Web Store" line with the "Add to Chrome" link
+in the comment above it, using the listing's URL, and publish.
 
 ## Assets
 
