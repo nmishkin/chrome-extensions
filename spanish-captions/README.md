@@ -70,6 +70,15 @@ then load (or reload, after changing files) the extension:
 node dev/load-unpacked.mjs
 ```
 
+Build the zip for the Chrome Web Store (written to `dist/`):
+
+```bash
+npm run package
+```
+
+The store listing text, the promo tile and the submission steps are in
+[store/LISTING.md](store/LISTING.md).
+
 Files:
 
 - `caption-core.js`: pure logic (splitting captions into words, language
