@@ -102,5 +102,24 @@ var CaptionCore = (() => {
     return {side: 'below', top: captionBottom + GAP};
   }
 
-  return {tokenize, isSpanishCode, trackLanguage, captionLine, closeBehavior, routePointer, popupVertical};
+  // Which message a failed lookup shows: 'unavailable' when this browser
+  // can't translate Spanish→English at all (retrying won't help), otherwise
+  // 'failure' (e.g. offline during the one-time download; worth retrying).
+  // status is the translator's availability() at the time.
+  function failureCopy(err, status) {
+    return err?.name === 'TranslatorUnavailable' || status === 'unavailable' ? 'unavailable' : 'failure';
+  }
+
+  // Whether a key event's target is somewhere the user is typing (YouTube's
+  // search box, a comment), where Space and Esc mustn't close the popup.
+  const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']);
+  function isTypingTarget(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    if (el.tagName === 'TEXTAREA') return true;
+    return el.tagName === 'INPUT' && !NON_TEXT_INPUTS.has(String(el.type).toLowerCase());
+  }
+
+  return {tokenize, isSpanishCode, trackLanguage, captionLine, closeBehavior, routePointer, popupVertical,
+          failureCopy, isTypingTarget};
 })();

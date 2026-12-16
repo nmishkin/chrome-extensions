@@ -181,12 +181,12 @@
 
     result.wordEn.then(
       text => { if (current()) { popup.status.textContent = ''; setText(popup.wordEn, text); } },
-      err => {
+      err => provider.status().then(s => {
         if (!current()) return;
         popup.status.textContent = '';
         popup.wordEn.classList.add('sc-message');
-        setText(popup.wordEn, err?.name === 'TranslatorUnavailable' ? COPY.unavailable : COPY.failure);
-      });
+        setText(popup.wordEn, COPY[C.failureCopy(err, s)]);
+      }));
     result.lineEn.then(text => { if (current()) setText(popup.lineEn, text); }, () => {});
 
     provider.status().then(s => {
@@ -252,7 +252,7 @@
 
   // Keys close the popup but are never stopped: YouTube's shortcuts still run.
   document.addEventListener('keydown', e => {
-    if (!popup) return;
+    if (!popup || C.isTypingTarget(e.target)) return;
     if (e.key === 'Escape') close('escape');
     else if (e.key === ' ') close('space');
   }, true);

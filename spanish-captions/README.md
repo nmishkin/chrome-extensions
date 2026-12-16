@@ -36,6 +36,10 @@ it's free, needs no account or API key, and nothing is sent anywhere.
      paused.
    - Going fullscreen, switching to theatre mode, resizing the window, or
      moving to another video also closes it, leaving the video paused.
+   - In fullscreen, Chrome uses Esc to leave fullscreen, so Esc there closes
+     the popup and leaves the video paused.
+   - Space and Esc typed into a text box (YouTube's search, a comment)
+     don't close the popup.
 4. Click another word while the popup is open to look that one up instead.
 
 Nothing happens when captions are off or in another language.

@@ -132,3 +132,36 @@ test('popupVertical: exactly enough room stays above', () => {
   assert.equal(C.popupVertical({ captionTop: 134, captionBottom: 180, playerHeight: 500, popupHeight: 120 }).side, 'above');
   assert.equal(C.popupVertical({ captionTop: 133, captionBottom: 180, playerHeight: 500, popupHeight: 120 }).side, 'below');
 });
+
+// ---- failureCopy: which message a failed lookup shows ----
+
+test('failureCopy: unavailable when the error says so or the translator is unavailable', () => {
+  const unavailable = Object.assign(new Error('x'), { name: 'TranslatorUnavailable' });
+  assert.equal(C.failureCopy(unavailable, 'available'), 'unavailable');
+  // Translator exists, but this browser can't do es→en: create() rejects with
+  // some other error, and status says unavailable.
+  assert.equal(C.failureCopy(Object.assign(new Error('x'), { name: 'NotSupportedError' }), 'unavailable'), 'unavailable');
+});
+
+test('failureCopy: failure (worth retrying) otherwise', () => {
+  for (const status of ['available', 'downloadable', 'downloading'])
+    assert.equal(C.failureCopy(new Error('offline'), status), 'failure', status);
+  assert.equal(C.failureCopy(undefined, 'available'), 'failure');
+});
+
+// ---- isTypingTarget: keys typed into text fields don't close the popup ----
+
+test('isTypingTarget: text fields and editable areas', () => {
+  assert.equal(C.isTypingTarget({ tagName: 'INPUT', type: 'text' }), true);
+  assert.equal(C.isTypingTarget({ tagName: 'INPUT', type: 'search' }), true);
+  assert.equal(C.isTypingTarget({ tagName: 'TEXTAREA' }), true);
+  assert.equal(C.isTypingTarget({ tagName: 'DIV', isContentEditable: true }), true);
+});
+
+test('isTypingTarget: everything else', () => {
+  assert.equal(C.isTypingTarget({ tagName: 'INPUT', type: 'checkbox' }), false);
+  assert.equal(C.isTypingTarget({ tagName: 'INPUT', type: 'range' }), false);
+  assert.equal(C.isTypingTarget({ tagName: 'BUTTON' }), false);
+  assert.equal(C.isTypingTarget({ tagName: 'DIV', isContentEditable: false }), false);
+  assert.equal(C.isTypingTarget(null), false);
+});
