@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test test/*.test.js",
-    "package": "node dev/package.mjs"
-  }
-}
