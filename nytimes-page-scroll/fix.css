@@ -1,0 +1,4 @@
+/* Article pages reserve 40% of the window here, which shortens Page Up and Page Down to about half a screen. */
+html:root {
+  scroll-padding-bottom: 0 !important;
+}

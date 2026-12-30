@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "NYTimes Page Scroll Fix",
+  "version": "1.0.0",
+  "description": "Makes Page Up and Page Down (Fn+↑ and Fn+↓) scroll a full screen in New York Times articles.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.nytimes.com/*"],
+      "css": ["fix.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
